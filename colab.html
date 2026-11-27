@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>consultas.ipynb — Visor Web / Colab</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --border: #dadce0;
+      --text: #202124;
+      --muted: #5f6368;
+      --primary: #1a73e8;
+      --code-bg: #f1f3f4;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .btn-home { background: #eef2f7; color: var(--text); }
+    .btn-html { background: var(--primary); color: #ffffff; }
+    .btn-colab { background: #f9ab00; color: #202124; }
+    .container {
+      max-width: 980px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+    .cell {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .cell-markdown h1, .cell-markdown h2, .cell-markdown h3 {
+      margin-top: 0.4em;
+      color: #1a202c;
+    }
+    .cell-markdown h2 {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .cell-label {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      margin: 0;
+    }
+    .output {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .output-stream {
+      background: #fafafa;
+      border: 1px solid #eceff1;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+    }
+    .output-html {
+      overflow-x: auto;
+    }
+    table.dataframe {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.86rem;
+      margin: 6px 0;
+    }
+    table.dataframe th, table.dataframe td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    table.dataframe thead th {
+      background: #e8f0fe;
+      color: #174ea6;
+      font-weight: 600;
+    }
+    table.dataframe tbody tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    .status {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">Act3 / Act2 / consultas.ipynb</div>
+    <nav class="topbar-actions">
+      <a class="btn btn-home" href="./">Inicio</a>
+      <a class="btn btn-html" href="./Act3/Act2/revision_consultas_sql.html">Ver HTML</a>
+      <a class="btn btn-colab" href="https://colab.research.google.com/github/aleepg07/ACT2-Ciencia-de-datos/blob/main/Act3/Act2/consultas.ipynb" target="_blank" rel="noopener">Abrir en Google Colab</a>
+    </nav>
+  </header>
+
+  <main id="notebook" class="container">
+    <div class="status">Cargando cuaderno...</div>
+  </main>
+
+  <script>
+    function joinLines(val) {
+      return Array.isArray(val) ? val.join('') : (val || '');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderMarkdown(text) {
+      if (window.marked && typeof window.marked.parse === 'function') {
+        return window.marked.parse(text);
+      }
+      return '<pre>' + escapeHtml(text) + '</pre>';
+    }
+
+    async function loadNotebook() {
+      const root = document.getElementById('notebook');
+      try {
+        const res = await fetch('./Act3/Act2/consultas.ipynb');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const nb = await res.json();
+        root.innerHTML = '';
+
+        for (const cell of nb.cells || []) {
+          const card = document.createElement('section');
+          card.className = 'cell';
+
+          if (cell.cell_type === 'markdown') {
+            card.classList.add('cell-markdown');
+            card.innerHTML = renderMarkdown(joinLines(cell.source));
+          } else if (cell.cell_type === 'code') {
+            const count = cell.execution_count != null ? cell.execution_count : ' ';
+            const label = document.createElement('div');
+            label.className = 'cell-label';
+            label.textContent = 'In [' + count + ']:';
+            card.appendChild(label);
+
+            const pre = document.createElement('pre');
+            const code = document.createElement('code');
+            code.textContent = joinLines(cell.source);
+            pre.appendChild(code);
+            card.appendChild(pre);
+
+            if (Array.isArray(cell.outputs) && cell.outputs.length > 0) {
+              const outWrap = document.createElement('div');
+              outWrap.className = 'output';
+
+              for (const out of cell.outputs) {
+                if (out.output_type === 'stream') {
+                  const div = document.createElement('div');
+                  div.className = 'output-stream';
+                  div.textContent = joinLines(out.text);
+                  outWrap.appendChild(div);
+                } else if (out.data) {
+                  if (out.data['text/html']) {
+                    const div = document.createElement('div');
+                    div.className = 'output-html';
+                    div.innerHTML = joinLines(out.data['text/html']);
+                    outWrap.appendChild(div);
+                  } else if (out.data['text/plain']) {
+                    const div = document.createElement('div');
+                    div.className = 'output-stream';
+                    div.textContent = joinLines(out.data['text/plain']);
+                    outWrap.appendChild(div);
+                  }
+                } else if (out.ename || out.evalue) {
+                  const div = document.createElement('div');
+                  div.className = 'output-stream';
+                  div.textContent = (out.ename || 'Error') + ': ' + (out.evalue || '');
+                  outWrap.appendChild(div);
+                }
+              }
+              card.appendChild(outWrap);
+            }
+          }
+          root.appendChild(card);
+        }
+      } catch (err) {
+        root.innerHTML = '<div class="cell">No se pudo cargar el cuaderno (' + escapeHtml(String(err)) + '). ' +
+          '<a href="https://colab.research.google.com/github/aleepg07/ACT2-Ciencia-de-datos/blob/main/Act3/Act2/consultas.ipynb">Abrir en Google Colab</a></div>';
+      }
+    }
+
+    loadNotebook();
+  </script>
+</body>
+</html>
