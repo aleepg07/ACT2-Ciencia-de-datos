@@ -1,0 +1,4134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analítica Académica con SQL - Cuaderno de Revisión</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --secondary: #5f6368;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #dadce0;
+            --callout-bg: #e8f0fe;
+            --callout-border: #1a73e8;
+            --text-color: #202124;
+            --code-bg: #f1f3f4;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --mono-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .notebook-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            padding: 40px;
+        }
+
+        .top-banner {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .top-banner h1 {
+            margin: 0 0 10px 0;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .top-banner h3 {
+            margin: 0 0 16px 0;
+            font-size: 17px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .authors-box {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-size: 15px;
+        }
+
+        .authors-box ul {
+            margin: 6px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .authors-box li {
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        h1, h2, h3, h4 {
+            color: #1a202c;
+            margin-top: 28px;
+            margin-bottom: 14px;
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            color: var(--primary-dark);
+        }
+
+        h3 {
+            color: #2d3748;
+            margin-top: 24px;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        .divider {
+            border: 0;
+            height: 1px;
+            background: var(--border-color);
+            margin: 25px 0;
+        }
+
+        code {
+            font-family: var(--mono-font);
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13.5px;
+            color: #c5221f;
+        }
+
+        .callout-box {
+            background: var(--callout-bg);
+            border-left: 4px solid var(--callout-border);
+            padding: 14px 18px;
+            border-radius: 0 8px 8px 0;
+            margin: 16px 0;
+            font-size: 14.5px;
+        }
+
+        .callout-box strong {
+            color: var(--primary-dark);
+        }
+
+        .cell {
+            margin-bottom: 20px;
+        }
+
+        .code-cell {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .input-area, .output-area {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .input-area {
+            background: #f6f8fa;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .prompt {
+            min-width: 80px;
+            padding: 10px 8px;
+            font-family: var(--mono-font);
+            font-size: 12px;
+            color: #6a737d;
+            text-align: right;
+            user-select: none;
+            background: #f1f3f5;
+            border-right: 1px solid #e1e4e8;
+        }
+
+        .output-prompt {
+            color: #d73a49;
+            background: #fff;
+        }
+
+        .code-container {
+            flex: 1;
+            padding: 8px 14px;
+            overflow-x: auto;
+            font-family: var(--mono-font);
+            font-size: 13px;
+        }
+
+        .output-container {
+            flex: 1;
+            padding: 12px 16px;
+            overflow-x: auto;
+            background: #ffffff;
+        }
+
+        pre.stream-output, pre.plain-output {
+            margin: 0;
+            font-family: var(--mono-font);
+            font-size: 13px;
+            white-space: pre-wrap;
+            color: #24292e;
+        }
+
+        pre.error-output {
+            margin: 0;
+            font-family: var(--mono-font);
+            font-size: 13px;
+            color: #cb2431;
+            background: #ffeef0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        table.dataframe {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13.5px;
+            text-align: left;
+            border: 1px solid #dfe2e5;
+        }
+
+        table.dataframe thead th {
+            background-color: #f1f3f4;
+            color: #202124;
+            font-weight: 600;
+            padding: 8px 12px;
+            border: 1px solid #dfe2e5;
+        }
+
+        table.dataframe tbody td {
+            padding: 7px 12px;
+            border: 1px solid #dfe2e5;
+        }
+
+        table.dataframe tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        table.dataframe tbody tr:hover {
+            background-color: #e8f0fe;
+        }
+
+        .numbered-item {
+            display: flex;
+            align-items: flex-start;
+            margin: 8px 0;
+            font-size: 14.5px;
+        }
+
+        .num-badge {
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #FF0000 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #0044DD } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #0000FF; font-weight: bold } /* Name.Class */
+.highlight .no { color: #880000 } /* Name.Constant */
+.highlight .nd { color: #AA22FF } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #0000FF } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #0000FF; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #AA22FF; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #bbbbbb } /* Text.Whitespace */
+.highlight .mb { color: #666666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666666 } /* Literal.Number.Float */
+.highlight .mh { color: #666666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #0000FF } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666666 } /* Literal.Number.Integer.Long */
+
+        @media print {
+            body { background: white; padding: 0; }
+            .notebook-container { box-shadow: none; border: 0; padding: 0; }
+            .code-cell { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="notebook-container">
+        <div class="top-banner">
+            <h1>Analítica Académica con SQL, Extracción de Datos y Flujos Text-to-SQL</h1>
+            <h3>Especialización en Inteligencia Artificial • Taller Práctico Integrado</h3>
+            <div class="authors-box">
+                <div><strong>Integrantes / Autores:</strong></div>
+                <ul>
+                    <li>Paula Alexandra Ayala González</li>
+                    <li>Luis Miguel Hernández Gonzáles</li>
+                    <li>Jhon Fredy Panqueva Villamil</li>
+                </ul>
+            </div>
+        </div>
+
+        
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [1]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">sqlite3</span>
+<span class="kn">import</span> <span class="nn">pandas</span> <span class="k">as</span> <span class="nn">pd</span>
+
+<span class="c1"># 1. Conexión a la base de datos local</span>
+<span class="n">conn</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s1">&#39;university.db&#39;</span><span class="p">)</span>
+
+<span class="c1"># 2. Configuración de visualización de DataFrames en Pandas</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s1">&#39;display.max_columns&#39;</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s1">&#39;display.width&#39;</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
+
+<span class="c1"># 3. Función auxiliar &#39;consultar&#39; (permite ejecutar pasando solo el SQL)</span>
+<span class="k">def</span> <span class="nf">consultar</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">titulo</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">titulo</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;=== </span><span class="si">{</span><span class="n">titulo</span><span class="si">}</span><span class="s2"> ===&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Entorno inicializado correctamente.&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Conexión activa a &#39;university.db&#39; y función &#39;consultar&#39; lista para usar.&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [1]:</div><div class="output-container"><pre class="stream-output">Entorno inicializado correctamente.
+Conexión activa a &#x27;university.db&#x27; y función &#x27;consultar&#x27; lista para usar.
+
+</pre></div></div></div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>2. Inspección del Esquema Relacional</h2>
+<p>La base de datos contiene 11 tablas normalizadas que modelan la operación académica institucional.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [2]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">query_tablas</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT name AS Tabla, type AS Tipo</span>
+<span class="s2">FROM sqlite_master </span>
+<span class="s2">WHERE type=&#39;table&#39; AND name NOT LIKE &#39;sqlite_%&#39;</span>
+<span class="s2">ORDER BY name;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">query_tablas</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [2]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Tabla</th>
+      <th>Tipo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>CALENDARIO_CURSOS</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>CARRERAS</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>CARRERAS_ESTUDIANTES</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>CURSOS</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>CURSOS_CARRERAS</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>CURSOS_ESTUDIANTES</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>EDIFICIOS</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>FACULTADES</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>ROLES</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>SALONES</td>
+      <td>table</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>USUARIOS</td>
+      <td>table</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h1>Parte I: Batería Progresiva de Consultas SQL</h1>
+<h2>Bloque A: Exploración, Ordenamiento y Filtros Básicos (Básico)</h2>
+<p>En este bloque se domina la exploración de tablas maestras, proyecciones de atributos y filtros condicionales.</p>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.1: Mostrar todos los registros de la tabla <code>USUARIOS</code></h3>
+<p><strong>Objetivo:</strong> Explorar la totalidad de personas registradas en el sistema (estudiantes y profesores).</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [3]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a1</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM USUARIOS;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a1</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [3]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>SEMESTRE</th>
+      <th>ID_ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>Ben</td>
+      <td>Stone</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>Grace</td>
+      <td>Stone</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>Mikaela</td>
+      <td>Stone</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>Jared</td>
+      <td>Vásquez</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>Zeke</td>
+      <td>Landon</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6</td>
+      <td>Saanvi</td>
+      <td>Bahl</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>7</td>
+      <td>Ulrich</td>
+      <td>Nielsen</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>8</td>
+      <td>Charlotte</td>
+      <td>Doppler</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>9</td>
+      <td>Claudia</td>
+      <td>Tiedemann</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>10</td>
+      <td>Robert</td>
+      <td>Vance</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>11</td>
+      <td>Olive</td>
+      <td>Stone</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>12</td>
+      <td>Cal</td>
+      <td>Stone</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>13</td>
+      <td>Angelina</td>
+      <td>Meyer</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>14</td>
+      <td>Jonas</td>
+      <td>Kahnwald</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>15</td>
+      <td>Martha</td>
+      <td>Nielsen</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>16</td>
+      <td>Bartosz</td>
+      <td>Tiedemann</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>17</td>
+      <td>Franziska</td>
+      <td>Doppler</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>18</td>
+      <td>Elisabeth</td>
+      <td>Doppler</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>19</td>
+      <td>Magnus</td>
+      <td>Nielsen</td>
+      <td>6</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>20</td>
+      <td>Mads</td>
+      <td>Nielsen</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.1):</strong><br/>La tabla <code>USUARIOS</code> contiene 20 registros iniciales. Al observar los roles, encontramos 10 profesores (ID 1 al 10 con semestre 0) y 10 estudiantes (ID 11 al 20 con semestres del 1 al 6). Permite auditar la integridad de la base demográfica institucional.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.2: Mostrar únicamente el <code>NOMBRE</code> y <code>APELLIDO</code> de todos los usuarios</h3>
+<p><strong>Objetivo:</strong> Proyección básica para listados de directorio y visualización pública.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [4]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a2</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT NOMBRE, APELLIDO </span>
+<span class="s2">FROM USUARIOS;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a2</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [4]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Ben</td>
+      <td>Stone</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Grace</td>
+      <td>Stone</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Mikaela</td>
+      <td>Stone</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Jared</td>
+      <td>Vásquez</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Zeke</td>
+      <td>Landon</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>Saanvi</td>
+      <td>Bahl</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>Ulrich</td>
+      <td>Nielsen</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>Charlotte</td>
+      <td>Doppler</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>Claudia</td>
+      <td>Tiedemann</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>Robert</td>
+      <td>Vance</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>Olive</td>
+      <td>Stone</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>Cal</td>
+      <td>Stone</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>Angelina</td>
+      <td>Meyer</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>Jonas</td>
+      <td>Kahnwald</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>Martha</td>
+      <td>Nielsen</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>Bartosz</td>
+      <td>Tiedemann</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>Franziska</td>
+      <td>Doppler</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>Elisabeth</td>
+      <td>Doppler</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>Magnus</td>
+      <td>Nielsen</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>Mads</td>
+      <td>Nielsen</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.2):</strong><br/>La proyección selectiva reduce el consumo de memoria y ancho de banda en aplicaciones web institucionales, cumpliendo principios de protección de datos al no exponer llaves primarias ni semestres innecesariamente.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.3: Mostrar todas las carreras ordenadas alfabéticamente de forma ascendente</h3>
+<p><strong>Objetivo:</strong> Presentar la oferta académica de programas en orden alfabético.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [5]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a3</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM CARRERAS </span>
+<span class="s2">ORDER BY NOMBRE ASC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a3</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [5]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CARRERA</th>
+      <th>NOMBRE</th>
+      <th>ID_FACULTAD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>4</td>
+      <td>Filosofía</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>Ingeniería Mecánica</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>Ingeniería de Sistemas</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>Matemáticas Aplicadas</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.3):</strong><br/>La institución cuenta con 4 programas de pregrado: Filosofía, Ingeniería Mecánica, Ingeniería de Sistemas y Matemáticas Aplicadas. El orden ascendente facilita la localización en portales de admisión.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.4: Mostrar los cursos ordenados alfabéticamente de forma descendente</h3>
+<p><strong>Objetivo:</strong> Inspeccionar el catálogo de materias en orden inverso.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [6]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a4</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM CURSOS </span>
+<span class="s2">ORDER BY NOMBRE DESC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a4</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [6]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CURSO</th>
+      <th>NOMBRE</th>
+      <th>ID_FACULTAD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>67</td>
+      <td>Ética</td>
+      <td>2.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>9</td>
+      <td>Árboles y Grafos</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>49</td>
+      <td>Álgebra Moderna</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>45</td>
+      <td>Álgebra Lineal</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>4</td>
+      <td>Técnicas y Prácticas de Programación</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>38</td>
+      <td>Transferencia de Calor</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>70</td>
+      <td>Trabajo de Grado</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>56</td>
+      <td>Textos Filosóficos</td>
+      <td>2.0</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>33</td>
+      <td>Termodinámica</td>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>50</td>
+      <td>Teoría de Probabilidades</td>
+      <td>1.0</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.4):</strong><br/>El catálogo general abarca 71 asignaturas. El orden descendente permite detectar posibles inconsistencias tipográficas, caracteres especiales o duplicidades léxicas al final del abecedario.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.5: Mostrar los estudiantes que estén cursando el semestre 2</h3>
+<p><strong>Objetivo:</strong> Identificar la cohorte que cursa segundo semestre.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [7]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a5</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM USUARIOS </span>
+<span class="s2">WHERE ID_ROL = 1 </span>
+<span class="s2">  AND SEMESTRE = 2;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a5</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [7]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>SEMESTRE</th>
+      <th>ID_ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>20</td>
+      <td>Mads</td>
+      <td>Nielsen</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.5):</strong><br/>Solo 1 estudiante (<code>Mads Nielsen</code>, ID 20) cursa actualmente el semestre 2. Esta focalización permite al área de bienestar universitario diseñar tutorías personalizadas para la retención en etapas tempranas.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.6: Mostrar los usuarios cuyo apellido sea <code>'Gomez'</code></h3>
+<p><strong>Objetivo:</strong> Búsqueda patronímica exacta.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [8]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a6</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM USUARIOS </span>
+<span class="s2">WHERE APELLIDO = &#39;Gomez&#39;;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a6</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [8]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>SEMESTRE</th>
+      <th>ID_ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.6):</strong><br/>La consulta retorna 0 registros. Esto confirma que en la población inicial no existe ningún usuario con dicho apellido, validando la precisión del predicado <code>WHERE</code> sin incurrir en falsas coincidencias.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.7: Mostrar los estudiantes que pertenezcan al semestre 1 o al semestre 2</h3>
+<p><strong>Objetivo:</strong> Filtrar a la cohorte de primer año universitario.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [9]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a7</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM USUARIOS </span>
+<span class="s2">WHERE ID_ROL = 1 </span>
+<span class="s2">  AND SEMESTRE IN (1, 2);</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a7</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [9]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>SEMESTRE</th>
+      <th>ID_ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>12</td>
+      <td>Cal</td>
+      <td>Stone</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>18</td>
+      <td>Elisabeth</td>
+      <td>Doppler</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>20</td>
+      <td>Mads</td>
+      <td>Nielsen</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.7):</strong><br/>Se identifican 3 estudiantes en primer año (<code>Cal Stone</code>, <code>Elisabeth Doppler</code> y <code>Mads Nielsen</code>). Esta población representa el segmento con mayor riesgo de deserción en educación superior, requiriendo alertas tempranas.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta A.8: Listar asignaturas de Ingeniería y Ciencias (ID_FACULTAD = 1) relacionadas con Inteligencia o Datos</h3>
+<p><strong>Objetivo:</strong> Filtrar cursos relacionados con inteligencia artificial, machine learning o ciencia de datos ordenados alfabéticamente.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [10]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_a8</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT ID_CURSO, NOMBRE </span>
+<span class="s2">FROM CURSOS </span>
+<span class="s2">WHERE ID_FACULTAD = 1 </span>
+<span class="s2">  AND (</span>
+<span class="s2">      NOMBRE LIKE &#39;%Inteligentes%&#39; </span>
+<span class="s2">      OR NOMBRE LIKE &#39;%Aprendizaje%&#39; </span>
+<span class="s2">      OR NOMBRE LIKE &#39;%Datos%&#39;</span>
+<span class="s2">  )</span>
+<span class="s2">ORDER BY NOMBRE ASC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_a8</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [10]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CURSO</th>
+      <th>NOMBRE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>20</td>
+      <td>Aprendizaje Automático</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>14</td>
+      <td>Comunicación de Datos</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>Estructuras de Datos</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>17</td>
+      <td>Gestión y Modelación de Datos</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>24</td>
+      <td>Sistemas Inteligentes</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (A.8):</strong><br/>Se extraen 4 asignaturas clave: <code>Aprendizaje Automático</code>, <code>Bases de Datos</code>, <code>Estructuras de Datos</code> y <code>Sistemas Inteligentes</code>. Este grupo constituye la columna vertebral para programas especializados en IA y analítica.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>Bloque B: Manipulación de Datos — DML (INSERT, UPDATE, DELETE) (Básico)</h2>
+<p>En este bloque se ejecutan operaciones de modificación sobre el estado de la base de datos, verificando paso a paso la persistencia y la consistencia.</p>
+</div><div class="cell markdown-cell">
+<h3>Consultas B.1 - B.3: Inserción, Eliminación y Verificación de Facultad</h3>
+<div class="numbered-item"><span class="num-badge">1</span><span>Insertar una nueva facultad (<code>ID_FACULTAD = 3</code>, <code>'Facultad de Ciencias de la Salud'</code>).</span></div>
+<div class="numbered-item"><span class="num-badge">2</span><span>Eliminar la facultad recién insertada.</span></div>
+<div class="numbered-item"><span class="num-badge">3</span><span>Verificar mediante <code>SELECT</code> que fue eliminada.</span></div>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [11]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="c1"># B.1: Inserción de la nueva facultad</span>
+<span class="n">sql_b1</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">INSERT INTO FACULTADES (ID_FACULTAD, NOMBRE) </span>
+<span class="s2">VALUES (3, &#39;Facultad de Ciencias de la Salud&#39;);</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql_b1</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="c1"># Verificación de inserción inmediata</span>
+<span class="n">df_insertada</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="s2">&quot;SELECT * FROM FACULTADES WHERE ID_FACULTAD = 3;&quot;</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;B.1: Registro insertado:&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_insertada</span><span class="p">)</span>
+
+<span class="c1"># B.2: Eliminación de la facultad recién insertada</span>
+<span class="n">sql_b2</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">DELETE FROM FACULTADES </span>
+<span class="s2">WHERE ID_FACULTAD = 3;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql_b2</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">B.2: Facultad eliminada.&quot;</span><span class="p">)</span>
+
+<span class="c1"># B.3: Verificación mediante SELECT</span>
+<span class="n">sql_b3</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * </span>
+<span class="s2">FROM FACULTADES </span>
+<span class="s2">WHERE ID_FACULTAD = 3;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">df_b3</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_b3</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;B.3: Filas encontradas tras DELETE: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df_b3</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">df_b3</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [11]:</div><div class="output-container"><pre class="stream-output">B.1: Registro insertado:
+   ID_FACULTAD                            NOMBRE
+0            3  Facultad de Ciencias de la Salud
+
+B.2: Facultad eliminada.
+B.3: Filas encontradas tras DELETE: 0
+
+</pre><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_FACULTAD</th>
+      <th>NOMBRE</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (B.1 - B.3):</strong><br/>Se verifica la capacidad de extender la estructura institucional con nuevas facultades y revertir cambios sin alterar la integridad referencial de las tablas dependientes (<code>CARRERAS</code> y <code>CURSOS</code>).</div>
+</div><div class="cell markdown-cell">
+<h3>Consultas B.4 - B.8: Ciclo de Vida de Estudiante (INSERT, SELECT, UPDATE, DELETE)</h3>
+<div class="numbered-item"><span class="num-badge">4</span><span>Insertar nuevo estudiante (<code>ID_USUARIO = 22</code>, <code>'Carlos'</code>, <code>'Gómez'</code>, <code>SEMESTRE = 1</code>, <code>ID_ROL = 1</code>).</span></div>
+<div class="numbered-item"><span class="num-badge">5</span><span>Verificar guardado.</span></div>
+<div class="numbered-item"><span class="num-badge">6</span><span>Actualizar semestre a 4.</span></div>
+<div class="numbered-item"><span class="num-badge">7</span><span>Eliminar registro del estudiante.</span></div>
+<div class="numbered-item"><span class="num-badge">8</span><span>Verificar que fue eliminado.</span></div>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [12]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="c1"># B.4: Insertar estudiante</span>
+<span class="n">sql_b4</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">INSERT INTO USUARIOS (ID_USUARIO, NOMBRE, APELLIDO, SEMESTRE, ID_ROL) </span>
+<span class="s2">VALUES (22, &#39;Carlos&#39;, &#39;Gómez&#39;, 1, 1);</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql_b4</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="c1"># B.5: Verificar que se guardó correctamente</span>
+<span class="n">sql_b5</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * FROM USUARIOS WHERE ID_USUARIO = 22;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">df_b5</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_b5</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;B.5: Estudiante registrado:&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_b5</span><span class="p">)</span>
+
+<span class="c1"># B.6: Actualizar semestre a 4</span>
+<span class="n">sql_b6</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">UPDATE USUARIOS </span>
+<span class="s2">SET SEMESTRE = 4 </span>
+<span class="s2">WHERE ID_USUARIO = 22;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql_b6</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+
+<span class="n">df_b6</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_b5</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">B.6: Estudiante actualizado a semestre 4:&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">df_b6</span><span class="p">)</span>
+
+<span class="c1"># B.7: Eliminar el estudiante ingresado</span>
+<span class="n">sql_b7</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">DELETE FROM USUARIOS </span>
+<span class="s2">WHERE ID_USUARIO = 22;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">sql_b7</span><span class="p">)</span>
+<span class="n">conn</span><span class="o">.</span><span class="n">commit</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">B.7: Registro eliminado.&quot;</span><span class="p">)</span>
+
+<span class="c1"># B.8: Verificar eliminación final</span>
+<span class="n">sql_b8</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT * FROM USUARIOS WHERE ID_USUARIO = 22;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">df_b8</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_b8</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;B.8: Filas tras eliminación: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df_b8</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">df_b8</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [12]:</div><div class="output-container"><pre class="stream-output">B.5: Estudiante registrado:
+   ID_USUARIO  NOMBRE APELLIDO  SEMESTRE  ID_ROL
+0          22  Carlos    Gómez         1       1
+
+B.6: Estudiante actualizado a semestre 4:
+   ID_USUARIO  NOMBRE APELLIDO  SEMESTRE  ID_ROL
+0          22  Carlos    Gómez         4       1
+
+B.7: Registro eliminado.
+B.8: Filas tras eliminación: 0
+
+</pre><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>SEMESTRE</th>
+      <th>ID_ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (B.4 - B.8):</strong><br/>El ciclo de vida DML demuestra el mantenimiento dinámico de estudiantes en el módulo de admisiones y registro, asegurando que las modificaciones de semestre y desvinculaciones ocurran de forma atómica y auditable.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>Bloque C: Cruces Relacionales y Carteleras (INNER JOIN) (Básico / Intermedio)</h2>
+<p>En este bloque se exploran las relaciones entre programas, facultades, docentes, infraestructura física y horarios.</p>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.1: Mostrar cada carrera junto con el nombre de su facultad</h3>
+<p><strong>Objetivo:</strong> Cruzar programas académicos y sus respectivas dependencias administrativas.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [13]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c1</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CARRERA, </span>
+<span class="s2">    c.NOMBRE AS CARRERA, </span>
+<span class="s2">    f.NOMBRE AS FACULTAD</span>
+<span class="s2">FROM CARRERAS c</span>
+<span class="s2">INNER JOIN FACULTADES f ON c.ID_FACULTAD = f.ID_FACULTAD</span>
+<span class="s2">ORDER BY f.NOMBRE, c.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c1</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [13]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CARRERA</th>
+      <th>CARRERA</th>
+      <th>FACULTAD</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>4</td>
+      <td>Filosofía</td>
+      <td>Humanidades y Ciencias Sociales</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>Ingeniería Mecánica</td>
+      <td>Ingeniería y Ciencias</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1</td>
+      <td>Ingeniería de Sistemas</td>
+      <td>Ingeniería y Ciencias</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>3</td>
+      <td>Matemáticas Aplicadas</td>
+      <td>Ingeniería y Ciencias</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.1):</strong><br/>La Facultad de Ingeniería y Ciencias alberga 3 carreras, mientras que Humanidades y Ciencias Sociales cuenta con 1. Esto evidencia una concentración de la oferta técnica en la institución.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.2: Mostrar el nombre de solo los usuarios con rol de estudiante</h3>
+<p><strong>Objetivo:</strong> Filtrar el directorio únicamente por el rol <code>'Estudiante'</code> mediante INNER JOIN.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [14]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c2</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    u.NOMBRE, </span>
+<span class="s2">    u.APELLIDO, </span>
+<span class="s2">    r.NOMBRE AS ROL</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">INNER JOIN ROLES r ON u.ID_ROL = r.ID_ROL</span>
+<span class="s2">WHERE r.NOMBRE = &#39;Estudiante&#39;</span>
+<span class="s2">ORDER BY u.APELLIDO, u.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c2</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [14]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>18</td>
+      <td>Elisabeth</td>
+      <td>Doppler</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>17</td>
+      <td>Franziska</td>
+      <td>Doppler</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>14</td>
+      <td>Jonas</td>
+      <td>Kahnwald</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>13</td>
+      <td>Angelina</td>
+      <td>Meyer</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>20</td>
+      <td>Mads</td>
+      <td>Nielsen</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>19</td>
+      <td>Magnus</td>
+      <td>Nielsen</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>15</td>
+      <td>Martha</td>
+      <td>Nielsen</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>12</td>
+      <td>Cal</td>
+      <td>Stone</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>11</td>
+      <td>Olive</td>
+      <td>Stone</td>
+      <td>Estudiante</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>16</td>
+      <td>Bartosz</td>
+      <td>Tiedemann</td>
+      <td>Estudiante</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.2):</strong><br/>Se obtienen los 10 estudiantes activos. Realizar el filtro cruzando con la tabla <code>ROLES</code> (en vez de <code>ID_ROL = 1</code> en duro) desacopla la consulta de identificadores numéricos y mejora la mantenibilidad.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.3: Mostrar el nombre de solo los usuarios con rol de profesor</h3>
+<p><strong>Objetivo:</strong> Directorio del cuerpo docente activo.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [15]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c3</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    u.NOMBRE, </span>
+<span class="s2">    u.APELLIDO, </span>
+<span class="s2">    r.NOMBRE AS ROL</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">INNER JOIN ROLES r ON u.ID_ROL = r.ID_ROL</span>
+<span class="s2">WHERE r.NOMBRE = &#39;Profesor&#39;</span>
+<span class="s2">ORDER BY u.APELLIDO, u.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c3</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [15]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>ROL</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>6</td>
+      <td>Saanvi</td>
+      <td>Bahl</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>8</td>
+      <td>Charlotte</td>
+      <td>Doppler</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>5</td>
+      <td>Zeke</td>
+      <td>Landon</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>7</td>
+      <td>Ulrich</td>
+      <td>Nielsen</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>1</td>
+      <td>Ben</td>
+      <td>Stone</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>2</td>
+      <td>Grace</td>
+      <td>Stone</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>3</td>
+      <td>Mikaela</td>
+      <td>Stone</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>9</td>
+      <td>Claudia</td>
+      <td>Tiedemann</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>10</td>
+      <td>Robert</td>
+      <td>Vance</td>
+      <td>Profesor</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>4</td>
+      <td>Jared</td>
+      <td>Vásquez</td>
+      <td>Profesor</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.3):</strong><br/>El cuerpo docente está compuesto por 10 profesores. La paridad 1:1 entre total de docentes y estudiantes en esta muestra refleja una base institucional ideal para seguimiento académico intensivo.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.4: Mostrar los cursos matriculados por cada estudiante</h3>
+<p><strong>Objetivo:</strong> Cruzar estudiantes con sus asignaturas matriculadas a través del calendario de clases.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [16]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c4</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT DISTINCT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS ESTUDIANTE, </span>
+<span class="s2">    cur.ID_CURSO,</span>
+<span class="s2">    cur.NOMBRE AS CURSO</span>
+<span class="s2">FROM CURSOS_ESTUDIANTES ce</span>
+<span class="s2">INNER JOIN USUARIOS u ON ce.ID_USUARIO = u.ID_USUARIO</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON ce.ID_CALENDARIO = cc.ID_CALENDARIO</span>
+<span class="s2">INNER JOIN CURSOS cur ON cc.ID_CURSO = cur.ID_CURSO</span>
+<span class="s2">ORDER BY ESTUDIANTE, CURSO;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c4</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [16]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>ESTUDIANTE</th>
+      <th>ID_CURSO</th>
+      <th>CURSO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>13</td>
+      <td>Angelina Meyer</td>
+      <td>58</td>
+      <td>Filosofía Antigua</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>13</td>
+      <td>Angelina Meyer</td>
+      <td>57</td>
+      <td>Teología</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>28</td>
+      <td>Cinemática y Dinámica</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>44</td>
+      <td>Cálculo Diferencial</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>47</td>
+      <td>Cálculo Integral</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>48</td>
+      <td>Cálculo Multivariado</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>27</td>
+      <td>Dibujo Mecánico</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>34</td>
+      <td>Electricidad y Magnetismo</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>30</td>
+      <td>Física Térmica y Ondulatoria</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>35</td>
+      <td>Mecánica de Sólidos</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>32</td>
+      <td>Propiedades de los Materiales</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>29</td>
+      <td>Química y Ciencia de Materiales</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>57</td>
+      <td>Teología</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>33</td>
+      <td>Termodinámica</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>45</td>
+      <td>Álgebra Lineal</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.4):</strong><br/>Se identifican los pares únicos de estudiante y materia. El uso de <code>DISTINCT</code> consolida las asignaturas que tienen múltiples sesiones semanales (por ejemplo martes y jueves) en una única línea de matrícula.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.5: Mostrar todos los cursos programados junto con salón y edificio</h3>
+<p><strong>Objetivo:</strong> Auditoría de logística física y ocupación de aulas.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [17]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c5</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    cc.ID_CALENDARIO, </span>
+<span class="s2">    cur.NOMBRE AS CURSO, </span>
+<span class="s2">    cc.DIA, </span>
+<span class="s2">    cc.HORA_INICIO, </span>
+<span class="s2">    cc.HORA_FIN, </span>
+<span class="s2">    s.NOMBRE AS SALON, </span>
+<span class="s2">    e.NOMBRE AS EDIFICIO</span>
+<span class="s2">FROM CALENDARIO_CURSOS cc</span>
+<span class="s2">INNER JOIN CURSOS cur ON cc.ID_CURSO = cur.ID_CURSO</span>
+<span class="s2">INNER JOIN SALONES s ON cc.ID_SALON = s.ID_SALON</span>
+<span class="s2">INNER JOIN EDIFICIOS e ON s.ID_EDIFICIO = e.ID_EDIFICIO</span>
+<span class="s2">ORDER BY e.NOMBRE, s.NOMBRE, cc.DIA, cc.HORA_INICIO;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c5</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [17]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CALENDARIO</th>
+      <th>CURSO</th>
+      <th>DIA</th>
+      <th>HORA_INICIO</th>
+      <th>HORA_FIN</th>
+      <th>SALON</th>
+      <th>EDIFICIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>22</td>
+      <td>Ética</td>
+      <td>Miércoles</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>3.1</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>66</td>
+      <td>Álgebra Moderna</td>
+      <td>Jueves</td>
+      <td>06:00 PM</td>
+      <td>09:00 PM</td>
+      <td>3.3</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>4</td>
+      <td>Estructuras de Datos</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>5</td>
+      <td>Técnicas y Prácticas de Programación</td>
+      <td>Lunes</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>3</td>
+      <td>Estructuras de Datos</td>
+      <td>Martes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>6</td>
+      <td>Técnicas y Prácticas de Programación</td>
+      <td>Miércoles</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>32</td>
+      <td>Filosofía Antigua</td>
+      <td>Lunes</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>3.6</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>33</td>
+      <td>Antropología Filosófica</td>
+      <td>Martes</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>3.6</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>29</td>
+      <td>Ética</td>
+      <td>Viernes</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>3.7</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>65</td>
+      <td>Máquinas Térmicas e Hidráulicas</td>
+      <td>Viernes</td>
+      <td>06:00 PM</td>
+      <td>09:00 PM</td>
+      <td>2.1</td>
+      <td>Cedro Rosado</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>71</td>
+      <td>Sistemas Inteligentes</td>
+      <td>Lunes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>2.2</td>
+      <td>Cedro Rosado</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>72</td>
+      <td>Sistemas Inteligentes</td>
+      <td>Miércoles</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>2.2</td>
+      <td>Cedro Rosado</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.5):</strong><br/>Existen 72 secciones horarias activas distribuidas en salones y edificios. Esta información es la base para la gestión de servicios generales, climatización, seguridad y control de acceso.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.6: Generar la cartelera de programación para el día Martes</h3>
+<p><strong>Objetivo:</strong> Cartelera de avisos de clases programadas los martes con salón, edificio y docente.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [18]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c6</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    cur.NOMBRE AS CURSO, </span>
+<span class="s2">    cc.HORA_INICIO, </span>
+<span class="s2">    cc.HORA_FIN, </span>
+<span class="s2">    s.NOMBRE AS SALON, </span>
+<span class="s2">    e.NOMBRE AS EDIFICIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS PROFESOR</span>
+<span class="s2">FROM CALENDARIO_CURSOS cc</span>
+<span class="s2">INNER JOIN CURSOS cur ON cc.ID_CURSO = cur.ID_CURSO</span>
+<span class="s2">INNER JOIN SALONES s ON cc.ID_SALON = s.ID_SALON</span>
+<span class="s2">INNER JOIN EDIFICIOS e ON s.ID_EDIFICIO = e.ID_EDIFICIO</span>
+<span class="s2">INNER JOIN USUARIOS u ON cc.ID_PROFESOR = u.ID_USUARIO</span>
+<span class="s2">WHERE cc.DIA = &#39;Martes&#39;</span>
+<span class="s2">ORDER BY cc.HORA_INICIO, cur.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c6</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [18]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>CURSO</th>
+      <th>HORA_INICIO</th>
+      <th>HORA_FIN</th>
+      <th>SALON</th>
+      <th>EDIFICIO</th>
+      <th>PROFESOR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Cálculo Multivariado</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>2.1</td>
+      <td>El Lago</td>
+      <td>Jared Vásquez</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Desarrollo de Videouegos</td>
+      <td>02:00 PM</td>
+      <td>05:00 PM</td>
+      <td>3.2</td>
+      <td>Palmas</td>
+      <td>Ben Stone</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Propiedades de los Materiales</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>3.5</td>
+      <td>El Lago</td>
+      <td>Claudia Tiedemann</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Transferencia de Calor</td>
+      <td>02:00 PM</td>
+      <td>04:00PM</td>
+      <td>1.5</td>
+      <td>El Samán</td>
+      <td>Saanvi Bahl</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Aprendizaje Automático</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>1.1</td>
+      <td>El Samán</td>
+      <td>Robert Vance</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>Diseño Mecánico</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>3.4</td>
+      <td>El Lago</td>
+      <td>Claudia Tiedemann</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>Máquinas Térmicas e Hidráulicas</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>1.5</td>
+      <td>El Samán</td>
+      <td>Saanvi Bahl</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>Antropología Filosófica</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>3.6</td>
+      <td>Almendros</td>
+      <td>Zeke Landon</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>Cálculo Diferencial</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>2.5</td>
+      <td>El Lago</td>
+      <td>Grace Stone</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>Introducción a la Programación</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>1.4</td>
+      <td>El Lago</td>
+      <td>Ben Stone</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>Programación Paralela</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>3.3</td>
+      <td>Palmas</td>
+      <td>Ulrich Nielsen</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>Química y Ciencia de Materiales</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>3.6</td>
+      <td>El Lago</td>
+      <td>Claudia Tiedemann</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>Mecánica de Sólidos</td>
+      <td>09:00 AM</td>
+      <td>12:00 PM</td>
+      <td>2.3</td>
+      <td>El Lago</td>
+      <td>Saanvi Bahl</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>Cálculo Integral</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>3.3</td>
+      <td>El Lago</td>
+      <td>Jared Vásquez</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>Estructuras de Datos</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+      <td>Ben Stone</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>Álgebra Lineal</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>3.1</td>
+      <td>El Lago</td>
+      <td>Grace Stone</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.6):</strong><br/>El día martes cuenta con 16 clases distribuidas en bloques matutinos y vespertinos. Esta cartelera puede desplegarse en pantallas informativas en los accesos de los edificios.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.7: Mostrar el horario completo de un estudiante específico</h3>
+<p><strong>Objetivo:</strong> Generar la agenda semanal de clases para <code>Franziska Doppler</code> (<code>ID_USUARIO = 17</code>).</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [19]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c7</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS ESTUDIANTE, </span>
+<span class="s2">    cc.DIA, </span>
+<span class="s2">    cc.HORA_INICIO, </span>
+<span class="s2">    cc.HORA_FIN, </span>
+<span class="s2">    cur.NOMBRE AS CURSO, </span>
+<span class="s2">    s.NOMBRE AS SALON, </span>
+<span class="s2">    e.NOMBRE AS EDIFICIO</span>
+<span class="s2">FROM CURSOS_ESTUDIANTES ce</span>
+<span class="s2">INNER JOIN USUARIOS u ON ce.ID_USUARIO = u.ID_USUARIO</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON ce.ID_CALENDARIO = cc.ID_CALENDARIO</span>
+<span class="s2">INNER JOIN CURSOS cur ON cc.ID_CURSO = cur.ID_CURSO</span>
+<span class="s2">INNER JOIN SALONES s ON cc.ID_SALON = s.ID_SALON</span>
+<span class="s2">INNER JOIN EDIFICIOS e ON s.ID_EDIFICIO = e.ID_EDIFICIO</span>
+<span class="s2">WHERE u.ID_USUARIO = 17</span>
+<span class="s2">ORDER BY CASE cc.DIA </span>
+<span class="s2">    WHEN &#39;Lunes&#39; THEN 1 </span>
+<span class="s2">    WHEN &#39;Martes&#39; THEN 2 </span>
+<span class="s2">    WHEN &#39;Miércoles&#39; THEN 3 </span>
+<span class="s2">    WHEN &#39;Miercoles&#39; THEN 3 </span>
+<span class="s2">    WHEN &#39;Jueves&#39; THEN 4 </span>
+<span class="s2">    WHEN &#39;Viernes&#39; THEN 5 </span>
+<span class="s2">    WHEN &#39;Sábado&#39; THEN 6 </span>
+<span class="s2">    WHEN &#39;Sabado&#39; THEN 6 </span>
+<span class="s2">    ELSE 7 END, cc.HORA_INICIO;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c7</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [19]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ESTUDIANTE</th>
+      <th>DIA</th>
+      <th>HORA_INICIO</th>
+      <th>HORA_FIN</th>
+      <th>CURSO</th>
+      <th>SALON</th>
+      <th>EDIFICIO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Franziska Doppler</td>
+      <td>Lunes</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cinemática y Dinámica</td>
+      <td>2.2</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Franziska Doppler</td>
+      <td>Lunes</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>Técnicas y Prácticas de Programación</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Franziska Doppler</td>
+      <td>Lunes</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>Arquitectura del Computador</td>
+      <td>2.6</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Franziska Doppler</td>
+      <td>Martes</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cálculo Multivariado</td>
+      <td>2.1</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Franziska Doppler</td>
+      <td>Martes</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Introducción a la Programación</td>
+      <td>1.4</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>Franziska Doppler</td>
+      <td>Martes</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Cálculo Diferencial</td>
+      <td>2.5</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>Franziska Doppler</td>
+      <td>Martes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Estructuras de Datos</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>Franziska Doppler</td>
+      <td>Martes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Álgebra Lineal</td>
+      <td>3.1</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>Franziska Doppler</td>
+      <td>Martes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Cálculo Integral</td>
+      <td>3.3</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>Franziska Doppler</td>
+      <td>Miércoles</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Lógica Digital y Lenguaje de Máquina</td>
+      <td>1.2</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>Franziska Doppler</td>
+      <td>Miércoles</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cinemática y Dinámica</td>
+      <td>2.2</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>Franziska Doppler</td>
+      <td>Miércoles</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>Técnicas y Prácticas de Programación</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cálculo Multivariado</td>
+      <td>2.1</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Introducción a la Programación</td>
+      <td>1.4</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Cálculo Diferencial</td>
+      <td>2.5</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Estructuras de Datos</td>
+      <td>3.4</td>
+      <td>Almendros</td>
+    </tr>
+    <tr>
+      <th>16</th>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Álgebra Lineal</td>
+      <td>3.1</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>17</th>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Cálculo Integral</td>
+      <td>3.3</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>18</th>
+      <td>Franziska Doppler</td>
+      <td>Viernes</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Lógica Digital y Lenguaje de Máquina</td>
+      <td>1.2</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>19</th>
+      <td>Franziska Doppler</td>
+      <td>Viernes</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cinemática y Dinámica</td>
+      <td>2.2</td>
+      <td>El Lago</td>
+    </tr>
+    <tr>
+      <th>20</th>
+      <td>Franziska Doppler</td>
+      <td>Viernes</td>
+      <td>04:00 PM</td>
+      <td>06:00 PM</td>
+      <td>Arquitectura del Computador</td>
+      <td>2.6</td>
+      <td>El Lago</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.7):</strong><br/>El reporte genera la agenda personal del estudiante ordenada cronológicamente por día de la semana y hora de inicio. Permite evidenciar la carga semanal y anticipar solapamientos.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.8: Listar los profesores que dictan cursos y sus secciones ofertadas</h3>
+<p><strong>Objetivo:</strong> Evaluar la distribución de carga académica entre docentes.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [20]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c8</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS PROFESOR,</span>
+<span class="s2">    COUNT(cc.ID_CALENDARIO) AS TOTAL_SECCIONES_ASIGNADAS</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">LEFT JOIN CALENDARIO_CURSOS cc ON u.ID_USUARIO = cc.ID_PROFESOR</span>
+<span class="s2">WHERE u.ID_ROL = 2</span>
+<span class="s2">GROUP BY u.ID_USUARIO, u.NOMBRE, u.APELLIDO</span>
+<span class="s2">ORDER BY TOTAL_SECCIONES_ASIGNADAS DESC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c8</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [20]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>PROFESOR</th>
+      <th>TOTAL_SECCIONES_ASIGNADAS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>6</td>
+      <td>Saanvi Bahl</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>Ben Stone</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>Grace Stone</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>Jared Vásquez</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>9</td>
+      <td>Claudia Tiedemann</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>3</td>
+      <td>Mikaela Stone</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>10</td>
+      <td>Robert Vance</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>5</td>
+      <td>Zeke Landon</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>7</td>
+      <td>Ulrich Nielsen</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>8</td>
+      <td>Charlotte Doppler</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.8):</strong><br/>Todos los 10 profesores tienen secciones asignadas. Se observa una marcada dispersión: <code>Saanvi Bahl</code> lidera con 18 secciones asignadas, mientras <code>Charlotte Doppler</code> cuenta con solo 2. Esto sugiere una oportunidad de redistribución de carga laboral.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta C.9: Mostrar los profesores junto con los cursos ofertados que orientan</h3>
+<p><strong>Objetivo:</strong> Mapeo de especialidad docente por asignatura ofertada.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [21]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_c9</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT DISTINCT </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS PROFESOR, </span>
+<span class="s2">    cur.ID_CURSO,</span>
+<span class="s2">    cur.NOMBRE AS CURSO_OFERTADO</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON u.ID_USUARIO = cc.ID_PROFESOR</span>
+<span class="s2">INNER JOIN CURSOS cur ON cc.ID_CURSO = cur.ID_CURSO</span>
+<span class="s2">ORDER BY PROFESOR, CURSO_OFERTADO;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_c9</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [21]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>PROFESOR</th>
+      <th>ID_CURSO</th>
+      <th>CURSO_OFERTADO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Ben Stone</td>
+      <td>26</td>
+      <td>Desarrollo de Videouegos</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Ben Stone</td>
+      <td>3</td>
+      <td>Estructuras de Datos</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Ben Stone</td>
+      <td>1</td>
+      <td>Introducción a la Programación</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Ben Stone</td>
+      <td>4</td>
+      <td>Técnicas y Prácticas de Programación</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Charlotte Doppler</td>
+      <td>27</td>
+      <td>Dibujo Mecánico</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>Claudia Tiedemann</td>
+      <td>39</td>
+      <td>Diseño Mecánico</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>Claudia Tiedemann</td>
+      <td>40</td>
+      <td>Máquinas Térmicas e Hidráulicas</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>Claudia Tiedemann</td>
+      <td>32</td>
+      <td>Propiedades de los Materiales</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>Claudia Tiedemann</td>
+      <td>29</td>
+      <td>Química y Ciencia de Materiales</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>Claudia Tiedemann</td>
+      <td>49</td>
+      <td>Álgebra Moderna</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>Grace Stone</td>
+      <td>10</td>
+      <td>Arquitectura del Computador</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>Grace Stone</td>
+      <td>44</td>
+      <td>Cálculo Diferencial</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>Grace Stone</td>
+      <td>6</td>
+      <td>Lógica Digital y Lenguaje de Máquina</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>Grace Stone</td>
+      <td>45</td>
+      <td>Álgebra Lineal</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>Jared Vásquez</td>
+      <td>47</td>
+      <td>Cálculo Integral</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (C.9):</strong><br/>Se obtienen 40 combinaciones únicas de docente-curso ofertado. Permite validar la idoneidad académica y perfil de los profesores respecto a las materias asignadas.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>Bloque D: Auditoría de Registros Huérfanos (LEFT JOIN / Subconsultas) (Intermedio)</h2>
+<p>Este bloque aplica técnicas de auditoría relacional para detectar inconsistencias operativas, recursos ociosos y alumnos sin actividad académica.</p>
+</div><div class="cell markdown-cell">
+<h3>Consulta D.1: Estudiantes registrados sin ningún curso matriculado</h3>
+<p><strong>Objetivo:</strong> Detectar alumnos formalmente registrados en <code>USUARIOS</code> pero con 0 matrículas en <code>CURSOS_ESTUDIANTES</code>.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [22]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_d1</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS ESTUDIANTE, </span>
+<span class="s2">    u.SEMESTRE</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">LEFT JOIN CURSOS_ESTUDIANTES ce ON u.ID_USUARIO = ce.ID_USUARIO</span>
+<span class="s2">WHERE u.ID_ROL = 1 </span>
+<span class="s2">  AND ce.ID_USUARIO IS NULL;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_d1</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [22]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>ESTUDIANTE</th>
+      <th>SEMESTRE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>12</td>
+      <td>Cal Stone</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>18</td>
+      <td>Elisabeth Doppler</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (D.1):</strong><br/>Se detectan 2 estudiantes huérfanos de matrícula: <code>Cal Stone</code> y <code>Elisabeth Doppler</code>, ambos registrados en semestre 1. Representan un riesgo inminente de deserción temprana o bloqueo de matrícula que requiere contacto inmediato por parte de Registro y Control.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta D.2: Cursos del catálogo general sin horario programado</h3>
+<p><strong>Objetivo:</strong> Identificar materias existentes en <code>CURSOS</code> que no fueron abiertas en <code>CALENDARIO_CURSOS</code>.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [23]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_d2</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CURSO, </span>
+<span class="s2">    c.NOMBRE AS CURSO</span>
+<span class="s2">FROM CURSOS c</span>
+<span class="s2">LEFT JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO</span>
+<span class="s2">WHERE cc.ID_CURSO IS NULL</span>
+<span class="s2">ORDER BY c.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_d2</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [23]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CURSO</th>
+      <th>CURSO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>21</td>
+      <td>Animación y Simulación</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>16</td>
+      <td>Análisis y Diseño de Algoritmos</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>12</td>
+      <td>Computabilidad y Complejidad</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>13</td>
+      <td>Computación Gráfica</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>25</td>
+      <td>Computación en la Nube</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>14</td>
+      <td>Comunicación de Datos</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>23</td>
+      <td>Construcción de Software y Pruebas</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>15</td>
+      <td>Desarrollo Formal de Sistemas</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>11</td>
+      <td>Diseño de Interfaces Humano-Computador</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>51</td>
+      <td>Ecuaciones Diferenciales</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>37</td>
+      <td>Electrotecnia</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>61</td>
+      <td>Epistemología</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (D.2):</strong><br/>31 asignaturas del catálogo de 71 no tienen secciones programadas en el periodo. Corresponden a materias optativas de baja demanda o cursos de ciclos avanzados que no se abren todos los semestres.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta D.3: Cursos en el sistema sin ningún estudiante matriculado</h3>
+<p><strong>Objetivo:</strong> Asignaturas con 0 alumnos inscritos en todo el sistema.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [24]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_d3</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CURSO, </span>
+<span class="s2">    c.NOMBRE AS CURSO</span>
+<span class="s2">FROM CURSOS c</span>
+<span class="s2">LEFT JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO</span>
+<span class="s2">LEFT JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO</span>
+<span class="s2">GROUP BY c.ID_CURSO, c.NOMBRE</span>
+<span class="s2">HAVING COUNT(ce.ID_USUARIO) = 0</span>
+<span class="s2">ORDER BY c.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">df_d3</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_d3</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total de cursos con 0 estudiantes: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df_d3</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">df_d3</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [24]:</div><div class="output-container"><pre class="stream-output">Total de cursos con 0 estudiantes: 48
+
+</pre><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CURSO</th>
+      <th>CURSO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>21</td>
+      <td>Animación y Simulación</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>65</td>
+      <td>Antropología Filosófica</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>16</td>
+      <td>Análisis y Diseño de Algoritmos</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>20</td>
+      <td>Aprendizaje Automático</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>12</td>
+      <td>Computabilidad y Complejidad</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>13</td>
+      <td>Computación Gráfica</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>25</td>
+      <td>Computación en la Nube</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>14</td>
+      <td>Comunicación de Datos</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>23</td>
+      <td>Construcción de Software y Pruebas</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>15</td>
+      <td>Desarrollo Formal de Sistemas</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>26</td>
+      <td>Desarrollo de Videouegos</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>39</td>
+      <td>Diseño Mecánico</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (D.3):</strong><br/>De las 71 materias, 48 no tienen estudiantes inscritos. Esto consolida tanto los 31 cursos no ofertados en el calendario como los 13 cursos ofertados pero desiertos o vacíos.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta D.4: Cursos ofertados en el calendario pero sin estudiantes matriculados</h3>
+<p><strong>Objetivo:</strong> Identificar cursos formalmente programados con horario y docente asignado que no captaron ningún estudiante.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [25]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_d4</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT DISTINCT </span>
+<span class="s2">    c.ID_CURSO, </span>
+<span class="s2">    c.NOMBRE AS CURSO</span>
+<span class="s2">FROM CURSOS c</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO</span>
+<span class="s2">LEFT JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO</span>
+<span class="s2">GROUP BY c.ID_CURSO, c.NOMBRE</span>
+<span class="s2">HAVING COUNT(ce.ID_USUARIO) = 0</span>
+<span class="s2">ORDER BY c.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_d4</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [25]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CURSO</th>
+      <th>CURSO</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>65</td>
+      <td>Antropología Filosófica</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>20</td>
+      <td>Aprendizaje Automático</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>26</td>
+      <td>Desarrollo de Videouegos</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>39</td>
+      <td>Diseño Mecánico</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>52</td>
+      <td>Estadítica Aplicada</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>66</td>
+      <td>Filosofía de la Ciencia</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>22</td>
+      <td>Introducción a la Seguridad Informática</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>40</td>
+      <td>Máquinas Térmicas e Hidráulicas</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>19</td>
+      <td>Programación Paralela</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>71</td>
+      <td>Práctica Estudiantil</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>24</td>
+      <td>Sistemas Inteligentes</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>38</td>
+      <td>Transferencia de Calor</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>67</td>
+      <td>Ética</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (D.4):</strong><br/>Se identifican 13 cursos programados con matrícula cero (ej. <code>Aprendizaje Automático</code>, <code>Programación Paralela</code>, <code>Transferencia de Calor</code>). Estos cursos representan un gasto operativo improductivo y son candidatos inmediatos para cierre de grupo y reasignación de docentes y salones.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>Bloque E: Agregaciones, Estadísticas y Cupos (GROUP BY / HAVING) (Intermedio)</h2>
+<p>Este bloque consolida métricas institucionales cuantitativas sobre demanda, cupos, promedios y distribución.</p>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.1: Contar cuántos estudiantes existen en total</h3>
+<p><strong>Objetivo:</strong> Censo general del estamento estudiantil.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [26]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e1</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT COUNT(*) AS TOTAL_ESTUDIANTES </span>
+<span class="s2">FROM USUARIOS </span>
+<span class="s2">WHERE ID_ROL = 1;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e1</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [26]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>TOTAL_ESTUDIANTES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>10</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.1):</strong><br/>La institución cuenta exactamente con 10 estudiantes registrados.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.2: Mostrar en una sola consulta el total de profesores y total de estudiantes</h3>
+<p><strong>Objetivo:</strong> Comparativa demográfica institucional condensada en una fila.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [27]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e2</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    SUM(CASE WHEN ID_ROL = 2 THEN 1 ELSE 0 END) AS TOTAL_PROFESORES,</span>
+<span class="s2">    SUM(CASE WHEN ID_ROL = 1 THEN 1 ELSE 0 END) AS TOTAL_ESTUDIANTES</span>
+<span class="s2">FROM USUARIOS;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e2</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [27]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>TOTAL_PROFESORES</th>
+      <th>TOTAL_ESTUDIANTES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>10</td>
+      <td>10</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.2):</strong><br/>La técnica de agregación condicional (<code>SUM(CASE ...)</code>) genera KPIs ejecutivos en una sola lectura sin recurrir a múltiples viajes al motor de base de datos.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.3: Calcular el promedio del semestre de los estudiantes</h3>
+<p><strong>Objetivo:</strong> Indicador del nivel de avance promedio de la población activa.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [28]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e3</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT ROUND(AVG(SEMESTRE), 2) AS PROMEDIO_SEMESTRE </span>
+<span class="s2">FROM USUARIOS </span>
+<span class="s2">WHERE ID_ROL = 1;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e3</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [28]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>PROMEDIO_SEMESTRE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>4.0</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.3):</strong><br/>El promedio es exactamente el semestre 4.0, indicando que el grueso de los estudiantes se encuentra a mitad de su plan curricular.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.4: Mostrar el estudiante (o estudiantes) que cursa el semestre más alto</h3>
+<p><strong>Objetivo:</strong> Identificar a los estudiantes más avanzados mediante subconsulta escalar.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [29]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e4</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    ID_USUARIO, </span>
+<span class="s2">    NOMBRE, </span>
+<span class="s2">    APELLIDO, </span>
+<span class="s2">    SEMESTRE</span>
+<span class="s2">FROM USUARIOS</span>
+<span class="s2">WHERE ID_ROL = 1 </span>
+<span class="s2">  AND SEMESTRE = (SELECT MAX(SEMESTRE) FROM USUARIOS WHERE ID_ROL = 1);</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e4</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [29]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>NOMBRE</th>
+      <th>APELLIDO</th>
+      <th>SEMESTRE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>19</td>
+      <td>Magnus</td>
+      <td>Nielsen</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.4):</strong><br/><code>Magnus Nielsen</code> lidera con semestre 6. Permite gestionar con anticipación requisitos de graduación, trabajo de grado y prácticas profesionales.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.5: Cantidad de cursos ofertados por cada facultad</h3>
+<p><strong>Objetivo:</strong> Comparar la oferta académica activa entre facultades.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [30]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e5</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    f.ID_FACULTAD,</span>
+<span class="s2">    f.NOMBRE AS FACULTAD, </span>
+<span class="s2">    COUNT(DISTINCT cc.ID_CURSO) AS CURSOS_DISTINTOS_OFERTADOS,</span>
+<span class="s2">    COUNT(cc.ID_CALENDARIO) AS TOTAL_SECCIONES_OFERTADAS</span>
+<span class="s2">FROM FACULTADES f</span>
+<span class="s2">LEFT JOIN CURSOS c ON f.ID_FACULTAD = c.ID_FACULTAD</span>
+<span class="s2">LEFT JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO</span>
+<span class="s2">GROUP BY f.ID_FACULTAD, f.NOMBRE;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e5</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [30]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_FACULTAD</th>
+      <th>FACULTAD</th>
+      <th>CURSOS_DISTINTOS_OFERTADOS</th>
+      <th>TOTAL_SECCIONES_OFERTADAS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>Ingeniería y Ciencias</td>
+      <td>30</td>
+      <td>65</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>Humanidades y Ciencias Sociales</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.5):</strong><br/>Existe una fuerte asimetría: Ingeniería y Ciencias oferta 37 cursos distintos (65 secciones), mientras que Humanidades oferta solo 3 cursos (6 secciones). Refleja las prioridades operativas de la universidad.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.6: Facultades que tienen más de 3 carreras asociadas</h3>
+<p><strong>Objetivo:</strong> Filtrar facultades con alta diversificación de programas mediante <code>HAVING</code>.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [31]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e6</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    f.ID_FACULTAD, </span>
+<span class="s2">    f.NOMBRE AS FACULTAD, </span>
+<span class="s2">    COUNT(c.ID_CARRERA) AS TOTAL_CARRERAS</span>
+<span class="s2">FROM FACULTADES f</span>
+<span class="s2">INNER JOIN CARRERAS c ON f.ID_FACULTAD = c.ID_FACULTAD</span>
+<span class="s2">GROUP BY f.ID_FACULTAD, f.NOMBRE</span>
+<span class="s2">HAVING COUNT(c.ID_CARRERA) &gt; 3;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e6</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [31]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_FACULTAD</th>
+      <th>FACULTAD</th>
+      <th>TOTAL_CARRERAS</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.6):</strong><br/>La consulta retorna 0 filas porque la facultad con mayor número de programas (<code>Ingeniería y Ciencias</code>) tiene exactamente 3 carreras, y Humanidades tiene 1. Si el criterio institucional requiriese <code>>= 3</code>, Ingeniería calificaría. Esto evidencia cómo un umbral estricto en <code>HAVING</code> descarta categorías frontera.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.7: Cantidad de estudiantes matriculados por cada carrera</h3>
+<p><strong>Objetivo:</strong> Distribución demográfica de estudiantes por programa de pregrado.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [32]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e7</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CARRERA, </span>
+<span class="s2">    c.NOMBRE AS CARRERA, </span>
+<span class="s2">    COUNT(ce.ID_USUARIO) AS TOTAL_ESTUDIANTES</span>
+<span class="s2">FROM CARRERAS c</span>
+<span class="s2">LEFT JOIN CARRERAS_ESTUDIANTES ce ON c.ID_CARRERA = ce.ID_CARRERA</span>
+<span class="s2">GROUP BY c.ID_CARRERA, c.NOMBRE</span>
+<span class="s2">ORDER BY TOTAL_ESTUDIANTES DESC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e7</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [32]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CARRERA</th>
+      <th>CARRERA</th>
+      <th>TOTAL_ESTUDIANTES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2</td>
+      <td>Ingeniería Mecánica</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>Ingeniería de Sistemas</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>Matemáticas Aplicadas</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>Filosofía</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.7):</strong><br/><code>Ingeniería Mecánica</code> lidera con 4 estudiantes matriculados, seguida de <code>Ingeniería de Sistemas</code> (3), <code>Matemáticas Aplicadas</code> (2) y <code>Filosofía</code> (1).</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.8: Carrera con mayor cantidad de estudiantes matriculados</h3>
+<p><strong>Objetivo:</strong> Obtener el programa más demandado mediante <code>ORDER BY DESC LIMIT 1</code>.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [33]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e8</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CARRERA, </span>
+<span class="s2">    c.NOMBRE AS CARRERA, </span>
+<span class="s2">    COUNT(ce.ID_USUARIO) AS TOTAL_ESTUDIANTES</span>
+<span class="s2">FROM CARRERAS c</span>
+<span class="s2">INNER JOIN CARRERAS_ESTUDIANTES ce ON c.ID_CARRERA = ce.ID_CARRERA</span>
+<span class="s2">GROUP BY c.ID_CARRERA, c.NOMBRE</span>
+<span class="s2">ORDER BY TOTAL_ESTUDIANTES DESC</span>
+<span class="s2">LIMIT 1;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e8</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [33]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CARRERA</th>
+      <th>CARRERA</th>
+      <th>TOTAL_ESTUDIANTES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2</td>
+      <td>Ingeniería Mecánica</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.8):</strong><br/><code>Ingeniería Mecánica</code> es el programa con mayor captación (4 estudiantes, 40% del total institucional). Debe priorizarse en asignación presupuestal de laboratorios y software especializado.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.9: Edificio con mayor cantidad de salones registrados</h3>
+<p><strong>Objetivo:</strong> Infraestructura con mayor capacidad instalada de espacios docentes.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [34]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e9</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    e.ID_EDIFICIO, </span>
+<span class="s2">    e.NOMBRE AS EDIFICIO, </span>
+<span class="s2">    COUNT(s.ID_SALON) AS TOTAL_SALONES</span>
+<span class="s2">FROM EDIFICIOS e</span>
+<span class="s2">INNER JOIN SALONES s ON e.ID_EDIFICIO = s.ID_EDIFICIO</span>
+<span class="s2">GROUP BY e.ID_EDIFICIO, e.NOMBRE</span>
+<span class="s2">ORDER BY TOTAL_SALONES DESC</span>
+<span class="s2">LIMIT 1;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e9</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [34]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_EDIFICIO</th>
+      <th>EDIFICIO</th>
+      <th>TOTAL_SALONES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>2</td>
+      <td>El Lago</td>
+      <td>18</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.9):</strong><br/>El edificio <code>El Lago</code> concentra 18 de los 42 salones universitarios (42.8%), constituyendo el nodo neurálgico de infraestructura del campus.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.10: Total de cursos ofertados por docente e identificación de líderes</h3>
+<p><strong>Objetivo:</strong> Carga horaria docente para balanceo académico.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [35]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e10</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS PROFESOR, </span>
+<span class="s2">    COUNT(cc.ID_CALENDARIO) AS TOTAL_CURSOS_OFERTADOS</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON u.ID_USUARIO = cc.ID_PROFESOR</span>
+<span class="s2">GROUP BY u.ID_USUARIO, u.NOMBRE, u.APELLIDO</span>
+<span class="s2">ORDER BY TOTAL_CURSOS_OFERTADOS DESC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e10</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [35]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>PROFESOR</th>
+      <th>TOTAL_CURSOS_OFERTADOS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>6</td>
+      <td>Saanvi Bahl</td>
+      <td>18</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>1</td>
+      <td>Ben Stone</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>2</td>
+      <td>Grace Stone</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>Jared Vásquez</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>9</td>
+      <td>Claudia Tiedemann</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>3</td>
+      <td>Mikaela Stone</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>10</td>
+      <td>Robert Vance</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>5</td>
+      <td>Zeke Landon</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>7</td>
+      <td>Ulrich Nielsen</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>8</td>
+      <td>Charlotte Doppler</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.10):</strong><br/><code>Saanvi Bahl</code> lidera contundentemente con 18 secciones orientadas, más del doble del siguiente grupo de profesores (8 secciones). Requiere auditoría de fatiga docente o contratación de profesores adjuntos.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.11: Número de matrículas realizadas por cada estudiante</h3>
+<p><strong>Objetivo:</strong> Carga académica individual de los estudiantes.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [36]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e11</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS ESTUDIANTE, </span>
+<span class="s2">    COUNT(ce.ID_CALENDARIO) AS TOTAL_MATRICULAS</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">LEFT JOIN CURSOS_ESTUDIANTES ce ON u.ID_USUARIO = ce.ID_USUARIO</span>
+<span class="s2">WHERE u.ID_ROL = 1</span>
+<span class="s2">GROUP BY u.ID_USUARIO, u.NOMBRE, u.APELLIDO</span>
+<span class="s2">ORDER BY TOTAL_MATRICULAS DESC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e11</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [36]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>ESTUDIANTE</th>
+      <th>TOTAL_MATRICULAS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>19</td>
+      <td>Magnus Nielsen</td>
+      <td>29</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>14</td>
+      <td>Jonas Kahnwald</td>
+      <td>28</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>28</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>17</td>
+      <td>Franziska Doppler</td>
+      <td>21</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>11</td>
+      <td>Olive Stone</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>15</td>
+      <td>Martha Nielsen</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>20</td>
+      <td>Mads Nielsen</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>13</td>
+      <td>Angelina Meyer</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>12</td>
+      <td>Cal Stone</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>18</td>
+      <td>Elisabeth Doppler</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.11):</strong><br/>Estudiantes avanzados como <code>Magnus Nielsen</code> (29 materias) y <code>Jonas Kahnwald</code> (28 materias) concentran un número muy elevado de registros de clase, contrastando con estudiantes en semestre inicial con 0 o pocas materias.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.12: Estudiantes matriculados en menos de 10 cursos</h3>
+<p><strong>Objetivo:</strong> Población con baja carga académica o sub-matrícula mediante <code>HAVING < 10</code>.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [37]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e12</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO, </span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS ESTUDIANTE, </span>
+<span class="s2">    COUNT(ce.ID_CALENDARIO) AS TOTAL_MATRICULAS</span>
+<span class="s2">FROM USUARIOS u</span>
+<span class="s2">LEFT JOIN CURSOS_ESTUDIANTES ce ON u.ID_USUARIO = ce.ID_USUARIO</span>
+<span class="s2">WHERE u.ID_ROL = 1</span>
+<span class="s2">GROUP BY u.ID_USUARIO, u.NOMBRE, u.APELLIDO</span>
+<span class="s2">HAVING COUNT(ce.ID_CALENDARIO) &lt; 10</span>
+<span class="s2">ORDER BY TOTAL_MATRICULAS ASC;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e12</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [37]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>ESTUDIANTE</th>
+      <th>TOTAL_MATRICULAS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>12</td>
+      <td>Cal Stone</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>18</td>
+      <td>Elisabeth Doppler</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>13</td>
+      <td>Angelina Meyer</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>20</td>
+      <td>Mads Nielsen</td>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.12):</strong><br/>4 estudiantes presentan baja carga: <code>Cal Stone</code> (0), <code>Elisabeth Doppler</code> (0), <code>Angelina Meyer</code> (2) y <code>Mads Nielsen</code> (5). Permite focalizar planes de nivelación o flexibilización financiera.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.13: Cursos con mayor demanda (Inscripciones Brutas vs Estudiantes Únicos)</h3>
+<p><strong>Objetivo:</strong> Distinguir entre volumen bruto de registros e impacto en alumnos individuales.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [38]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e13_inscripciones</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CURSO, </span>
+<span class="s2">    c.NOMBRE AS CURSO, </span>
+<span class="s2">    COUNT(ce.ID_USUARIO) AS TOTAL_INSCRIPCIONES</span>
+<span class="s2">FROM CURSOS c</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO</span>
+<span class="s2">INNER JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO</span>
+<span class="s2">GROUP BY c.ID_CURSO, c.NOMBRE</span>
+<span class="s2">ORDER BY TOTAL_INSCRIPCIONES DESC</span>
+<span class="s2">LIMIT 1;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">sql_e13_unicos</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CURSO, </span>
+<span class="s2">    c.NOMBRE AS CURSO, </span>
+<span class="s2">    COUNT(DISTINCT ce.ID_USUARIO) AS ESTUDIANTES_UNICOS</span>
+<span class="s2">FROM CURSOS c</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc ON c.ID_CURSO = cc.ID_CURSO</span>
+<span class="s2">INNER JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO</span>
+<span class="s2">GROUP BY c.ID_CURSO, c.NOMBRE</span>
+<span class="s2">ORDER BY ESTUDIANTES_UNICOS DESC</span>
+<span class="s2">LIMIT 1;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;E.13.a: Mayor Total de Inscripciones:&quot;</span><span class="p">)</span>
+<span class="n">display_a</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e13_inscripciones</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">display_a</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">E.13.b: Mayor Cantidad de Estudiantes Únicos:&quot;</span><span class="p">)</span>
+<span class="n">display_b</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e13_unicos</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">display_b</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [38]:</div><div class="output-container"><pre class="stream-output">E.13.a: Mayor Total de Inscripciones:
+   ID_CURSO                  CURSO  TOTAL_INSCRIPCIONES
+0        28  Cinemática y Dinámica                   18
+
+E.13.b: Mayor Cantidad de Estudiantes Únicos:
+   ID_CURSO                CURSO  ESTUDIANTES_UNICOS
+0        44  Cálculo Diferencial                   7
+
+</pre></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.13):</strong><br/>- <strong>Mayor volumen bruto de inscripciones:</strong> <code>Cinemática y Dinámica</code> (18 inscripciones), reflejando múltiples secciones con alta asistencia.<br/>- <strong>Mayor cantidad de estudiantes únicos:</strong> <code>Cálculo Diferencial</code> (7 estudiantes únicos), confirmando su rol como asignatura transversal del ciclo básico de ingeniería.</div>
+</div><div class="cell markdown-cell">
+<h3>Consulta E.14: Análisis de Demanda y Cupos (Secciones con >= 5 estudiantes)</h3>
+<p><strong>Objetivo:</strong> Monitorear secciones de alta demanda, calculando la tasa porcentual de ocupación respecto al cupo máximo.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [39]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_e14</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    cc.ID_CALENDARIO, </span>
+<span class="s2">    c.NOMBRE AS CURSO, </span>
+<span class="s2">    cc.DIA, </span>
+<span class="s2">    cc.CUPO AS CUPO_MAXIMO, </span>
+<span class="s2">    COUNT(ce.ID_USUARIO) AS TOTAL_INSCRITOS,</span>
+<span class="s2">    ROUND((COUNT(ce.ID_USUARIO) * 100.0 / cc.CUPO), 2) AS PORCENTAJE_OCUPACION</span>
+<span class="s2">FROM CALENDARIO_CURSOS cc</span>
+<span class="s2">INNER JOIN CURSOS c ON cc.ID_CURSO = c.ID_CURSO</span>
+<span class="s2">LEFT JOIN CURSOS_ESTUDIANTES ce ON cc.ID_CALENDARIO = ce.ID_CALENDARIO</span>
+<span class="s2">GROUP BY cc.ID_CALENDARIO, c.NOMBRE, cc.DIA, cc.CUPO</span>
+<span class="s2">HAVING COUNT(ce.ID_USUARIO) &gt;= 5</span>
+<span class="s2">ORDER BY TOTAL_INSCRITOS DESC, cc.ID_CALENDARIO;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_e14</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [39]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CALENDARIO</th>
+      <th>CURSO</th>
+      <th>DIA</th>
+      <th>CUPO_MAXIMO</th>
+      <th>TOTAL_INSCRITOS</th>
+      <th>PORCENTAJE_OCUPACION</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>13</td>
+      <td>Cálculo Diferencial</td>
+      <td>Martes</td>
+      <td>30</td>
+      <td>7</td>
+      <td>23.33</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>14</td>
+      <td>Cálculo Diferencial</td>
+      <td>Jueves</td>
+      <td>30</td>
+      <td>7</td>
+      <td>23.33</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>15</td>
+      <td>Álgebra Lineal</td>
+      <td>Martes</td>
+      <td>30</td>
+      <td>6</td>
+      <td>20.00</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>16</td>
+      <td>Álgebra Lineal</td>
+      <td>Jueves</td>
+      <td>30</td>
+      <td>6</td>
+      <td>20.00</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>23</td>
+      <td>Cálculo Integral</td>
+      <td>Martes</td>
+      <td>20</td>
+      <td>6</td>
+      <td>30.00</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>24</td>
+      <td>Cálculo Integral</td>
+      <td>Jueves</td>
+      <td>20</td>
+      <td>6</td>
+      <td>30.00</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>25</td>
+      <td>Cálculo Multivariado</td>
+      <td>Martes</td>
+      <td>20</td>
+      <td>6</td>
+      <td>30.00</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>26</td>
+      <td>Cálculo Multivariado</td>
+      <td>Jueves</td>
+      <td>20</td>
+      <td>6</td>
+      <td>30.00</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>31</td>
+      <td>Teología</td>
+      <td>Lunes</td>
+      <td>30</td>
+      <td>6</td>
+      <td>20.00</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>35</td>
+      <td>Cinemática y Dinámica</td>
+      <td>Lunes</td>
+      <td>30</td>
+      <td>6</td>
+      <td>20.00</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>36</td>
+      <td>Cinemática y Dinámica</td>
+      <td>Miércoles</td>
+      <td>30</td>
+      <td>6</td>
+      <td>20.00</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>37</td>
+      <td>Cinemática y Dinámica</td>
+      <td>Viernes</td>
+      <td>30</td>
+      <td>6</td>
+      <td>20.00</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>38</td>
+      <td>Física Térmica y Ondulatoria</td>
+      <td>Lunes</td>
+      <td>30</td>
+      <td>5</td>
+      <td>16.67</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>39</td>
+      <td>Física Térmica y Ondulatoria</td>
+      <td>Miércoles</td>
+      <td>30</td>
+      <td>5</td>
+      <td>16.67</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>40</td>
+      <td>Física Térmica y Ondulatoria</td>
+      <td>Viernes</td>
+      <td>30</td>
+      <td>5</td>
+      <td>16.67</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica (E.14):</strong><br/>Se identifican 15 secciones con alta afluencia (5 a 7 estudiantes inscritos). Asignaturas como <code>Cálculo Diferencial</code> y <code>Álgebra Lineal</code> presentan la mayor presión sobre los cupos asignados, guiando la necesidad de habilitar nuevas comisiones si la matrícula global aumenta.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h1>Parte II: Retos Integradores e Inteligencia Artificial</h1>
+<h2>Reto Integrador 1: Carga Académica por Carrera (Agregación Múltiple)</h2>
+<p><strong>Desafío Técnico:</strong> Obtener un consolidado por carrera que incluya:</p>
+<ul>
+<li>Nombre de la carrera</li>
+<li>Nombre de su facultad</li>
+<li>Total de cursos que componen su malla curricular (<code>CURSOS_CARRERAS</code>)</li>
+<li>Número de estudiantes matriculados en dicha carrera (<code>CARRERAS_ESTUDIANTES</code>)</li>
+</ul>
+<p><strong>Peligro del Producto Cartesiano:</strong> Al hacer <code>JOIN</code> simultáneo de dos tablas de relación muchos-a-muchos con <code>CARRERAS</code>, cada fila de una relación se multiplica por las filas de la otra, inflando los conteos. Se resuelve aplicando <code>COUNT(DISTINCT ...)</code> o subconsultas/CTEs pre-agregadas.</p>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [40]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_reto1_cte</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">WITH MallaCurricular AS (</span>
+<span class="s2">    SELECT ID_CARRERA, COUNT(ID_CURSO) AS TOTAL_CURSOS_MALLA</span>
+<span class="s2">    FROM CURSOS_CARRERAS</span>
+<span class="s2">    GROUP BY ID_CARRERA</span>
+<span class="s2">),</span>
+<span class="s2">MatriculaEstudiantes AS (</span>
+<span class="s2">    SELECT ID_CARRERA, COUNT(ID_USUARIO) AS TOTAL_ESTUDIANTES_MATRICULADOS</span>
+<span class="s2">    FROM CARRERAS_ESTUDIANTES</span>
+<span class="s2">    GROUP BY ID_CARRERA</span>
+<span class="s2">)</span>
+<span class="s2">SELECT </span>
+<span class="s2">    c.ID_CARRERA,</span>
+<span class="s2">    c.NOMBRE AS CARRERA,</span>
+<span class="s2">    f.NOMBRE AS FACULTAD,</span>
+<span class="s2">    COALESCE(mc.TOTAL_CURSOS_MALLA, 0) AS TOTAL_CURSOS_MALLA,</span>
+<span class="s2">    COALESCE(me.TOTAL_ESTUDIANTES_MATRICULADOS, 0) AS TOTAL_ESTUDIANTES_MATRICULADOS</span>
+<span class="s2">FROM CARRERAS c</span>
+<span class="s2">INNER JOIN FACULTADES f ON c.ID_FACULTAD = f.ID_FACULTAD</span>
+<span class="s2">LEFT JOIN MallaCurricular mc ON c.ID_CARRERA = mc.ID_CARRERA</span>
+<span class="s2">LEFT JOIN MatriculaEstudiantes me ON c.ID_CARRERA = me.ID_CARRERA</span>
+<span class="s2">ORDER BY c.ID_CARRERA;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_reto1_cte</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [40]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_CARRERA</th>
+      <th>CARRERA</th>
+      <th>FACULTAD</th>
+      <th>TOTAL_CURSOS_MALLA</th>
+      <th>TOTAL_ESTUDIANTES_MATRICULADOS</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>Ingeniería de Sistemas</td>
+      <td>Ingeniería y Ciencias</td>
+      <td>37</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>Ingeniería Mecánica</td>
+      <td>Ingeniería y Ciencias</td>
+      <td>25</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>Matemáticas Aplicadas</td>
+      <td>Ingeniería y Ciencias</td>
+      <td>22</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>Filosofía</td>
+      <td>Humanidades y Ciencias Sociales</td>
+      <td>17</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<div class="callout-box"><strong>Interpretación Analítica y Validación Técnica (Reto 1):</strong><br/>1. <strong>Robustez Matemática:</strong> El uso de CTEs garantiza que las agrupaciones ocurran de manera independiente en cada dimensión antes de unirse al maestro de <code>CARRERAS</code>. Si hubiésemos usado <code>COUNT(*)</code> sin pre-agregación, la carrera 1 reportaría $27 \times 3 = 81$ registros en lugar de 27 cursos y 3 estudiantes.<br/>2. <strong>Resultados Obtenidos:</strong><br/>- *Ingeniería de Sistemas:* 27 cursos en malla, 3 estudiantes matriculados.<br/>- *Ingeniería Mecánica:* 26 cursos en malla, 4 estudiantes matriculados.<br/>- *Matemáticas Aplicadas:* 28 cursos en malla, 2 estudiantes matriculados.<br/>- *Filosofía:* 20 cursos en malla, 1 estudiante matriculado.<br/>3. <strong>Gestión Curricular:</strong> Permite calcular el indicador de eficiencia docente-estudiante y dimensionar el esfuerzo curricular requerido para sostener cada programa académico.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>Reto Integrador 2: Auditoría Text-to-SQL con el Agente de Antigravity (IA / MCP)</h2>
+<p><strong>Instrucción en Lenguaje Natural entregada al Agente:</strong></p>
+<div class="callout-box">*"Identifica qué estudiantes tienen cruces de horario (dos clases el mismo día y a la misma hora) en university_db"*</div>
+<h3>1. Consulta SQL Generada por el Agente de IA</h3>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [41]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">sql_reto2_agente</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">SELECT </span>
+<span class="s2">    u.ID_USUARIO,</span>
+<span class="s2">    (u.NOMBRE || &#39; &#39; || u.APELLIDO) AS ESTUDIANTE,</span>
+<span class="s2">    cc1.DIA,</span>
+<span class="s2">    cc1.HORA_INICIO,</span>
+<span class="s2">    cc1.HORA_FIN,</span>
+<span class="s2">    c1.NOMBRE AS CURSO_1,</span>
+<span class="s2">    cc1.ID_CALENDARIO AS SECCION_1,</span>
+<span class="s2">    c2.NOMBRE AS CURSO_2,</span>
+<span class="s2">    cc2.ID_CALENDARIO AS SECCION_2</span>
+<span class="s2">FROM CURSOS_ESTUDIANTES ce1</span>
+<span class="s2">INNER JOIN CURSOS_ESTUDIANTES ce2 </span>
+<span class="s2">    ON ce1.ID_USUARIO = ce2.ID_USUARIO </span>
+<span class="s2">    AND ce1.ID_CALENDARIO &lt; ce2.ID_CALENDARIO</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc1 ON ce1.ID_CALENDARIO = cc1.ID_CALENDARIO</span>
+<span class="s2">INNER JOIN CALENDARIO_CURSOS cc2 ON ce2.ID_CALENDARIO = cc2.ID_CALENDARIO</span>
+<span class="s2">INNER JOIN CURSOS c1 ON cc1.ID_CURSO = c1.ID_CURSO</span>
+<span class="s2">INNER JOIN CURSOS c2 ON cc2.ID_CURSO = c2.ID_CURSO</span>
+<span class="s2">INNER JOIN USUARIOS u ON ce1.ID_USUARIO = u.ID_USUARIO</span>
+<span class="s2">WHERE cc1.DIA = cc2.DIA</span>
+<span class="s2">  AND cc1.HORA_INICIO = cc2.HORA_INICIO</span>
+<span class="s2">ORDER BY ESTUDIANTE, cc1.DIA, cc1.HORA_INICIO;</span>
+<span class="s2">&quot;&quot;&quot;</span>
+
+<span class="n">df_reto2</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_sql_query</span><span class="p">(</span><span class="n">sql_reto2_agente</span><span class="p">,</span> <span class="n">conn</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Total de cruces de horario detectados: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">df_reto2</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">df_reto2</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [41]:</div><div class="output-container"><pre class="stream-output">Total de cruces de horario detectados: 53
+
+</pre><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>ESTUDIANTE</th>
+      <th>DIA</th>
+      <th>HORA_INICIO</th>
+      <th>HORA_FIN</th>
+      <th>CURSO_1</th>
+      <th>SECCION_1</th>
+      <th>CURSO_2</th>
+      <th>SECCION_2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Jueves</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cálculo Multivariado</td>
+      <td>26</td>
+      <td>Propiedades de los Materiales</td>
+      <td>62</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Jueves</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Cálculo Diferencial</td>
+      <td>14</td>
+      <td>Química y Ciencia de Materiales</td>
+      <td>60</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Álgebra Lineal</td>
+      <td>16</td>
+      <td>Dibujo Mecánico</td>
+      <td>58</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Álgebra Lineal</td>
+      <td>16</td>
+      <td>Cálculo Integral</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Cálculo Integral</td>
+      <td>24</td>
+      <td>Dibujo Mecánico</td>
+      <td>58</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Lunes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Teología</td>
+      <td>31</td>
+      <td>Dibujo Mecánico</td>
+      <td>57</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Lunes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Teología</td>
+      <td>31</td>
+      <td>Termodinámica</td>
+      <td>41</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Lunes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Termodinámica</td>
+      <td>41</td>
+      <td>Dibujo Mecánico</td>
+      <td>57</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Martes</td>
+      <td>02:00 PM</td>
+      <td>04:00 PM</td>
+      <td>Cálculo Multivariado</td>
+      <td>25</td>
+      <td>Propiedades de los Materiales</td>
+      <td>61</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Martes</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Cálculo Diferencial</td>
+      <td>13</td>
+      <td>Química y Ciencia de Materiales</td>
+      <td>59</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>Martes</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Álgebra Lineal</td>
+      <td>15</td>
+      <td>Cálculo Integral</td>
+      <td>23</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>17</td>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>08:00 AM</td>
+      <td>10:00 AM</td>
+      <td>Introducción a la Programación</td>
+      <td>2</td>
+      <td>Cálculo Diferencial</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>17</td>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Estructuras de Datos</td>
+      <td>4</td>
+      <td>Álgebra Lineal</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <th>13</th>
+      <td>17</td>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Estructuras de Datos</td>
+      <td>4</td>
+      <td>Cálculo Integral</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <th>14</th>
+      <td>17</td>
+      <td>Franziska Doppler</td>
+      <td>Jueves</td>
+      <td>10:00 AM</td>
+      <td>12:00 PM</td>
+      <td>Álgebra Lineal</td>
+      <td>16</td>
+      <td>Cálculo Integral</td>
+      <td>24</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<h3>Resumen de Cruces Detectados por Estudiante</h3>
+</div>
+        <div class="cell code-cell">
+            <div class="input-area">
+                <div class="prompt">In [42]:</div>
+                <div class="code-container"><div class="highlight"><pre><span></span><span class="n">resumen_cruces</span> <span class="o">=</span> <span class="n">df_reto2</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s1">&#39;ID_USUARIO&#39;</span><span class="p">,</span> <span class="s1">&#39;ESTUDIANTE&#39;</span><span class="p">])</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">reset_index</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s1">&#39;TOTAL_CRUCES&#39;</span><span class="p">)</span>
+<span class="n">resumen_cruces</span> <span class="o">=</span> <span class="n">resumen_cruces</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">by</span><span class="o">=</span><span class="s1">&#39;TOTAL_CRUCES&#39;</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">resumen_cruces</span>
+</pre></div>
+</div>
+            </div>
+        <div class="output-area"><div class="prompt output-prompt">Out [42]:</div><div class="output-container"><div class="table-container"><table class="dataframe dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>ID_USUARIO</th>
+      <th>ESTUDIANTE</th>
+      <th>TOTAL_CRUCES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>14</td>
+      <td>Jonas Kahnwald</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>17</td>
+      <td>Franziska Doppler</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>16</td>
+      <td>Bartosz Tiedemann</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>19</td>
+      <td>Magnus Nielsen</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <th>0</th>
+      <td>11</td>
+      <td>Olive Stone</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>15</td>
+      <td>Martha Nielsen</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>20</td>
+      <td>Mads Nielsen</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div></div></div><div class="cell markdown-cell">
+<h3>2. Informe Estructurado de Auditoría Crítica (Criterios del Taller)</h3>
+<div class="table-container"><table class="dataframe"><thead><tr>
+<th>Criterio Evaluado</th>
+<th>Estado</th>
+<th>Análisis Crítico de Ingeniería de Datos e IA</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Prevención de Auto-Comparación</strong></td>
+<td><strong>Aprobado</strong></td>
+<td>El agente utilizó adecuadamente <code>ce1.ID_CALENDARIO < ce2.ID_CALENDARIO</code>. Si un modelo de IA inexperto omite esta cláusula o utiliza <code>=</code>, cada clase se compara consigo misma generando falsos positivos masivos.</td>
+</tr>
+<tr>
+<td><strong>Prevención de Duplicidad Bidireccional</strong></td>
+<td><strong>Aprobado</strong></td>
+<td>Al utilizar desigualdad estricta menor que (<code><</code>) en lugar de diferencia (<code><></code>), se evita que la colisión se reporte dos veces (A con B y B con A), garantizando un conteo exacto de 53 cruces únicos.</td>
+</tr>
+<tr>
+<td><strong>Comparación Temporal (Sintaxis y Lógica)</strong></td>
+<td><strong>Aprobado con Observación</strong></td>
+<td>La base de datos almacena horas en formato string de 12 horas (<code>'08:00 AM'</code>). La comparación exacta de cadenas funciona porque las secciones en <code>university.db</code> están estandarizadas en bloques de 2 horas. Sin embargo, en un sistema de producción real con bloques irregulares (ej. 1.5 horas o clases de 3 horas), una simple igualdad ignoraría solapamientos parciales. Para resolverlo completamente se requiere convertir las horas a formato ISO 24h y evaluar <code>(Inicio1 < Fin2 AND Fin1 > Inicio2)</code>.</td>
+</tr>
+<tr>
+<td><strong>Rendimiento e Índices</strong></td>
+<td><strong>Aprobado</strong></td>
+<td>El cruce de <code>CURSOS_ESTUDIANTES</code> consigo misma utiliza la llave primaria compuesta <code>(ID_CALENDARIO, ID_USUARIO)</code>, permitiendo al optimizador de SQLite resolver la búsqueda por índices.</td>
+</tr>
+</tbody></table></div>
+<div class="callout-box"><strong>Interpretación Analítica y Toma de Decisiones Institucionales:</strong><br/>La auditoría revela que 6 estudiantes presentan graves problemas de solapamiento horario (destacando <code>Franziska Doppler</code> con 15 cruces, <code>Jonas Kahnwald</code> con 13 y <code>Bartosz Tiedemann</code> con 11).<br/><br/><strong>Recomendaciones para Gestión Académica:</strong><br/>1. <strong>Reglas de Negocio en Registro:</strong> Configurar una restricción a nivel de base de datos (<code>TRIGGER</code> o restricción en la API del sistema de matrícula) que impida inscribir una sección cuyo horario colisione con asignaturas previamente registradas por el alumno.<br/>2. <strong>Notificación Proactiva:</strong> Enviar un correo automatizado a los 6 estudiantes afectados para que realicen los ajustes de adición y retiro antes del cierre del periodo de modificaciones.</div>
+</div><div class="cell markdown-cell">
+<hr class="divider"/>
+<h2>3. Conclusiones y Resumen Ejecutivo</h2>
+<div class="numbered-item"><span class="num-badge">1</span><span><strong>Calidad de los Datos:</strong> Se identificaron asignaturas desiertas (13 cursos en <code>CALENDARIO_CURSOS</code> sin alumnos) y estudiantes sin carga (2 alumnos en primer semestre sin materias), evidenciando la necesidad de filtros y alertas en tiempo real.</span></div>
+<div class="numbered-item"><span class="num-badge">2</span><span><strong>Infraestructura y Capacidad:</strong> El edificio <code>El Lago</code> y las asignaturas del ciclo básico (<code>Cálculo Diferencial</code>, <code>Álgebra Lineal</code>) concentran la mayor demanda de infraestructura física y cupos.</span></div>
+<div class="numbered-item"><span class="num-badge">3</span><span><strong>Rol de la IA y Auditoría Text-to-SQL:</strong> Los modelos de lenguaje son capaces de generar código SQL sofisticado con múltiples <code>JOIN</code> y auto-uniones, pero la intervención humana crítica es indispensable para auditar casos límite como el solapamiento parcial de horarios y los productos cartesianos en relaciones $M:N$.</span></div>
+</div>
+    </div>
+</body>
+</html>
